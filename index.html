@@ -43,12 +43,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="keychain" id="keychain">
       <img class="keychain-poster" src="home-assets/keychain-poster.webp" alt="" width="524" height="613" fetchpriority="high">
       <nav class="keychain-links" aria-label="Проекты на брелоке">
-        <a class="charm-link sber" href="bank/">Сбер</a>
-        <a class="charm-link april" href="https://pitta-dsgn.github.io/uxtest/">Аптека «Апрель»</a>
-        <a class="charm-link hmi" href="hmi/">ТКЗ — HMI</a>
-        <a class="charm-link trophy" href="about.html#challenge-boost">Design Boost</a>
+        <a class="charm-link sber" href="#preview-sber">Сбер</a>
+        <a class="charm-link april" href="#preview-april">Аптека «Апрель»</a>
+        <a class="charm-link hmi" href="#preview-hmi">ТКЗ — HMI</a>
+        <a class="charm-link trophy" href="#preview-trophy">Design Boost</a>
         <a class="charm-link kart" href="#pitpad">Pitpad</a>
-        <a class="charm-link star" href="about.html#challenge-icons">Концепты</a>
+        <a class="charm-link star" href="#preview-star">Концепты</a>
       </nav>
     </div>
 
@@ -59,30 +59,33 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <noscript><p class="no-script"><a href="pitboard/">Подробнее о кейсе Pitpad</a></p></noscript>
   </main>
 
-  <section class="project-overlay" id="pitpad" aria-labelledby="pitpad-title" hidden>
-    <div class="project-panel" role="dialog" aria-modal="true" aria-labelledby="pitpad-title">
+  <section class="project-overlay" id="project-preview" hidden>
+    <div class="project-panel" role="dialog" aria-modal="true" aria-labelledby="preview-title">
       <div class="preview-art">
-        <img src="home-assets/phones.png" width="696" height="678" alt="Два экрана Pitpad: заезд в режиме менеджера и история пилота в карточке карта.">
+        <img id="preview-image" src="home-assets/phones.png" width="696" height="678" alt="">
+        <div class="preview-hero-model" aria-hidden="true" hidden></div>
       </div>
       <div class="preview-side">
-        <div class="preview-charms">
-          <img src="home-assets/charm-arc.png" alt="" width="475" height="329">
-          <a class="arc-sber" href="bank/" aria-label="Сбер"></a>
-          <a class="arc-april" href="https://pitta-dsgn.github.io/uxtest/" aria-label="Аптека «Апрель»"></a>
-          <a class="arc-hmi" href="hmi/" aria-label="ТКЗ — HMI"></a>
-          <a class="arc-trophy" href="about.html#challenge-boost" aria-label="Design Boost"></a>
-        </div>
+        <nav class="preview-charms" aria-label="Выбрать проект">
+          <div class="preview-models" aria-hidden="true"></div>
+          <div class="preview-charm-buttons"></div>
+        </nav>
         <button class="preview-close" type="button" aria-label="Закрыть превью">
           <img src="home-assets/close.svg" alt="" width="20" height="20">
         </button>
         <div class="preview-copy">
-          <h2 id="pitpad-title">Pitpad</h2>
-          <p>Веб-платформа<br>для менеджеров команд картинга</p>
-          <ul class="tags" aria-label="О проекте">
-            <li>Responsive</li><li>B2C</li><li>SaaS</li><li>В разработке</li>
-          </ul>
+          <h2 id="preview-title"></h2>
+          <p id="preview-description"></p>
+          <ul class="tags" aria-label="О проекте"></ul>
         </div>
-        <a class="case-link" href="pitboard/" target="_blank" rel="noopener">Подробнее о кейсе <img src="home-assets/arrow.svg" alt="" width="20" height="20"></a>
+        <div class="preview-actions">
+          <div class="preview-pagination" aria-label="Листать проекты">
+            <button type="button" class="glass-step" data-step="-1" aria-label="Предыдущий проект">‹</button>
+            <span class="preview-position" aria-live="polite"></span>
+            <button type="button" class="glass-step" data-step="1" aria-label="Следующий проект">›</button>
+          </div>
+          <a class="case-link" href="pitboard/"><span>Подробнее о кейсе</span> <img src="home-assets/arrow.svg" alt="" width="20" height="20"></a>
+        </div>
       </div>
     </div>
   </section>

@@ -687,10 +687,10 @@ function createKart(THREE, RoundedBoxGeometry, graphite, steel) {
   return {trophy:root,body,keyring};
 }
 
-function createTrophyCanvas(THREE, stage, scene, camera) {
+function createTrophyCanvas(THREE, stage, scene, camera, transparent = false) {
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
-  const ctx=canvas.getContext('2d',{alpha:false});
+  const ctx=canvas.getContext('2d',{alpha:transparent});
   if(!ctx)throw new Error('Canvas 2D недоступен');
   let pixels,zBuffer,pinCoverage,width,height;
   const pos=new THREE.Vector3(),normal=new THREE.Vector3(),normalMatrix=new THREE.Matrix3();
@@ -710,7 +710,7 @@ function createTrophyCanvas(THREE, stage, scene, camera) {
     zBuffer.fill(Infinity);
     pinCoverage?.fill(0);
     for(let i=0;i<data.length;i+=4){
-      data[i]=bg[0];data[i+1]=bg[1];data[i+2]=bg[2];data[i+3]=255;
+      data[i]=bg[0];data[i+1]=bg[1];data[i+2]=bg[2];data[i+3]=transparent?0:255;
     }
     scene.updateMatrixWorld(true);
     scene.traverseVisible(mesh=>{
@@ -792,6 +792,7 @@ function createTrophyCanvas(THREE, stage, scene, camera) {
         const grain=(((Math.imul(gx,73856093)^Math.imul(gy,19349663)^Math.imul(gz,83492791))>>>8)&31)-15.5;
         const value=(111+key*103+strip*62+bounce-shadeBand+(1-nz)*10+grain*.52)*shade;
         const j=pixel*4;
+        data[j+3]=255;
         if(kartPart){
           const bodyColor=pigment;
           if(kartPart==='print'){
@@ -952,7 +953,7 @@ export function mountKeychain(stage, { onActivate, onReady }) {
       pickables.push(mesh);
     });
     const upright=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0],angles[1],0));
-    return {id,label,pivot,anchor,center,upright,restTilt:angles[2]};
+    return {id,label,body,pivot,anchor,center,upright,restTilt:angles[2]};
   }
   const v=(x,y,z)=>new THREE.Vector3(x,y,z);
   const sber=mount('sber','Сбер',createBundleAcrylic(false),point(184,137,.055),
@@ -1401,5 +1402,114 @@ export function mountKeychain(stage, { onActivate, onReady }) {
     renderer.dispose();
     environment?.dispose();
   });
+
+  return (previewStage, buttons, options) => mountPreviewCharms(previewStage, buttons, charms, options);
 }
 
+
+function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(0, 1, 0, -1, .1, 500);
+  camera.position.z = 200;
+  let renderer;
+  let environment;
+  let software = false;
+  try {
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0xffffff, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const generator = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    environment = generator.fromScene(room, .05);
+    scene.environment = environment.texture;
+    scene.environmentIntensity = 1.15;
+    room.dispose();
+    generator.dispose();
+    const light = new THREE.DirectionalLight('#fffaf3', 1.6);
+    light.position.set(-80, 110, 150);
+    scene.add(light);
+  } catch {
+    renderer?.dispose();
+    software = true;
+    renderer = createTrophyCanvas(THREE, stage, scene, camera, true);
+  }
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  stage.append(renderer.domElement);
+  stage.parentElement.classList.add(solo ? 'has-hero-model' : 'models-ready');
+
+  const tilt = {
+    sber: [.03, .17, -.22], april: [.08, -.12, -.77], kart: [.50, -.53, -.13],
+    hmi: [.13, -.15, .55], trophy: [.09, -.12, .23], star: [.12, .15, -.15],
+  };
+  const views = buttons.map(button => {
+    const id = button.dataset.charm;
+    const original = charms.find(charm => charm.id === id);
+    const model = original.body.clone(true);
+    model.position.set(0, 0, 0);
+    model.scale.setScalar(1);
+    model.rotation.set(...tilt[id]);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    model.position.copy(bounds.getCenter(new THREE.Vector3()).negate());
+    const holder = new THREE.Group();
+    holder.add(model);
+    scene.add(holder);
+    button.addEventListener('pointerenter', () => { hovered = id; requestPaint(); });
+    button.addEventListener('pointerleave', () => { hovered = null; requestPaint(); });
+    button.addEventListener('focus', () => { hovered = id; requestPaint(); });
+    button.addEventListener('blur', () => { hovered = null; requestPaint(); });
+    return { id, button, holder, size };
+  });
+
+  let active;
+  let hovered;
+  let frame = 0;
+  let lastWidth = 0;
+  let lastHeight = 0;
+  const observer = new ResizeObserver(requestPaint);
+  observer.observe(stage);
+
+  function requestPaint() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  function paint() {
+    frame = 0;
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
+    if (!width || !height) return;
+    if (width !== lastWidth || height !== lastHeight) {
+      lastWidth = width;
+      lastHeight = height;
+      camera.right = width;
+      camera.bottom = -height;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+      renderer.setSize(width, height, false);
+    }
+    for (const { id, button, holder, size } of views) {
+      holder.visible = !solo || id === active;
+      if (!holder.visible) continue;
+      const area = button.offsetWidth;
+      const isActive = id === active;
+      const isHovered = id === hovered;
+      const ratio = Math.min(area * .80 / size.x, button.offsetHeight * .80 / size.y);
+      const scale = ratio * (isHovered ? 1.12 : isActive ? 1.06 : .91);
+      holder.scale.setScalar(scale);
+      holder.position.set(button.offsetLeft + area / 2,
+        -(button.offsetTop + button.offsetHeight / 2), isActive ? 6 : 0);
+      holder.rotation.y = isHovered ? .21 : 0;
+      holder.rotation.z = isHovered ? .07 : 0;
+    }
+    if (software) renderer.render([0, 159, 150], .31, false, .72);
+    else renderer.render(scene, camera);
+  }
+
+  window.addEventListener('pagehide', () => {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    renderer.dispose();
+    environment?.dispose();
+  }, { once: true });
+  return id => { active = id; requestPaint(); };
+}

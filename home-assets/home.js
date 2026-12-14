@@ -12,86 +12,268 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 15_000);
 
-const overlay = document.querySelector('#pitpad');
+const projects = [
+  { id: 'sber', title: 'Сбер', description: 'Командный проект на воркшопе Сбера в Сочи',
+    tags: ['Воркшоп', 'Командный проект', 'Кейс готовится'], image: 'home-assets/project-sber.webp' },
+  { id: 'april', title: 'Апрель', description: 'Проект для сети аптек «Апрель»',
+    tags: ['Аптека', 'Кейс готовится'], image: 'home-assets/project-april.webp',
+    href: 'https://pitta-dsgn.github.io/uxtest/', action: 'Посмотреть прототип' },
+  { id: 'kart', title: 'Pitpad', description: 'Веб-платформа\nдля менеджеров команд картинга',
+    tags: ['Responsive', 'B2C', 'SaaS', 'В разработке'], image: 'home-assets/phones.png', href: 'pitboard/' },
+  { id: 'hmi', title: 'ТКЗ — HMI', description: 'Интерфейс управления судовым краном-манипулятором',
+    tags: ['B2B', 'HMI', '2023–2025'], image: 'home-assets/project-hmi.webp', href: 'hmi/' },
+  { id: 'trophy', title: 'Design Boost', description: 'Два первых места в дизайн-челленджах Т-Банка',
+    tags: ['2 первых места', 'Design challenge'], image: 'home-assets/project-trophy.webp',
+    href: 'about.html#challenge-boost' },
+  { id: 'star', title: 'Концепты', description: 'Дизайн-эксперименты с иконками для мобильных приложений',
+    tags: ['UI', 'Иконки', '30 days 30 icons'], image: 'home-assets/project-star.webp',
+    href: 'about.html#challenge-icons' },
+];
+const hashFor = id => id === 'kart' ? '#pitpad' : '#preview-' + id;
+const aliases = new Map([['#projects', 'kart'], ['#project-pitpad', 'kart'], ['#project-bank', 'sber'], ['#project-hmi', 'hmi']]);
+const lookup = new Map([...projects.map((project, index) => [hashFor(project.id), index]),
+  ...[...aliases].map(([hash, id]) => [hash, projects.findIndex(project => project.id === id)])]);
+
+const overlay = document.querySelector('#project-preview');
 const panel = overlay.querySelector('.project-panel');
 const close = overlay.querySelector('.preview-close');
-const projects = document.querySelector('.projects-link');
+const projectsLink = document.querySelector('.projects-link');
 const main = document.querySelector('main');
 const contacts = document.querySelector('.contact-nav');
 const about = document.querySelector('.about-link');
 const stage = document.querySelector('#keychain');
+const art = document.querySelector('.preview-art');
+const image = document.querySelector('#preview-image');
+const title = document.querySelector('#preview-title');
+const description = document.querySelector('#preview-description');
+const copy = document.querySelector('.preview-copy');
+const tags = document.querySelector('.tags');
+const caseLink = document.querySelector('.case-link');
+const position = document.querySelector('.preview-position');
+const modelStage = document.querySelector('.preview-models');
+const detailStage = document.querySelector('.preview-hero-model');
+const soloIds = ['sber', 'april'];
+const charmButtons = document.querySelector('.preview-charm-buttons');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let opener = null;
+let active = -1;
+let closeTimer;
+let animateDirection = 0;
+let updateModels;
+let updateDetailModel;
+
 const header = document.querySelector('.site-header');
 new ResizeObserver(() => {
   document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
 }).observe(header);
 
-function updatePreview() {
-  const open = ['#pitpad', '#projects', '#project-pitpad'].includes(location.hash);
-  if (open === !overlay.hidden) return;
-  overlay.hidden = !open;
-  document.body.classList.toggle('preview-open', open);
-  main.inert = open;
-  contacts.inert = open;
-  about.inert = open;
-  if (open) {
-    projects.setAttribute('aria-current', 'location');
-    overlay.scrollTop = 0;
+const modelButtons = projects.map((project, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'preview-charm preview-charm-' + project.id;
+  button.dataset.charm = project.id;
+  button.setAttribute('aria-label', project.title);
+  button.title = project.title;
+  button.addEventListener('click', () => selectProject(index));
+  charmButtons.append(button);
+  return button;
+});
+
+function swapProject(index) {
+  const project = projects[index];
+  title.textContent = project.title;
+  description.textContent = project.description;
+  tags.replaceChildren(...project.tags.map(label => {
+    const tag = document.createElement('li');
+    tag.textContent = label;
+    return tag;
+  }));
+  image.src = project.image;
+  image.alt = soloIds.includes(project.id) ? 'Подвеска проекта «' + project.title + '»' : 'Экраны проекта «' + project.title + '»';
+  detailStage.hidden = !soloIds.includes(project.id);
+  if (!detailStage.hidden) updateDetailModel?.(project.id);
+  caseLink.hidden = !project.href;
+  if (project.href) caseLink.href = project.href;
+  caseLink.querySelector('span').textContent = project.action || 'Подробнее о кейсе';
+  modelButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
+  position.textContent = (index + 1) + ' / ' + projects.length;
+  position.setAttribute('aria-label', project.title + ', ' + (index + 1) + ' из ' + projects.length);
+  updateModels?.(project.id);
+}
+
+function showPreview(index) {
+  clearTimeout(closeTimer);
+  const wasOpen = active !== -1;
+  if (active === index) return;
+  active = index;
+  overlay.hidden = false;
+  overlay.classList.remove('is-closing');
+  document.body.classList.add('preview-open');
+  main.inert = contacts.inert = about.inert = true;
+  projectsLink.setAttribute('aria-current', 'location');
+  overlay.scrollTop = 0;
+  swapProject(index);
+  if (!wasOpen) {
     close.focus({ preventScroll: true });
-  } else {
-    projects.removeAttribute('aria-current');
-    (opener?.isConnected ? opener : projects).focus({ preventScroll: true });
-    opener = null;
+    if (!reduceMotion.matches) {
+      panel.getAnimations().forEach(animation => animation.cancel());
+      panel.animate([
+        { opacity: .14, transform: 'translateY(25px) scale(.958,.91)', borderRadius: '100px' },
+        { opacity: 1, transform: 'translateY(-3px) scale(1.008,1.005)', offset: .69 },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 540, easing: 'cubic-bezier(.18,.73,.26,1)' });
+    }
+  } else if (!reduceMotion.matches) {
+    const direction = animateDirection || 1;
+    for (const element of [art, copy]) {
+      element.getAnimations().forEach(animation => animation.cancel());
+      element.animate([{ opacity: .18, transform: 'translateY(' + 12 * direction + 'px)' },
+        { opacity: 1, transform: 'none' }], { duration: 290, easing: 'ease-out' });
+    }
   }
+  animateDirection = 0;
+}
+
+function hidePreview() {
+  if (active === -1) return;
+  active = -1;
+  panel.getAnimations().forEach(animation => animation.cancel());
+  overlay.classList.add('is-closing');
+  const finish = () => {
+    overlay.hidden = true;
+    overlay.classList.remove('is-closing');
+    document.body.classList.remove('preview-open');
+    main.inert = contacts.inert = about.inert = false;
+    projectsLink.removeAttribute('aria-current');
+    (opener?.isConnected ? opener : projectsLink).focus({ preventScroll: true });
+    opener = null;
+  };
+  if (reduceMotion.matches) finish();
+  else closeTimer = setTimeout(finish, 200);
+}
+
+function syncPreview() {
+  const index = lookup.get(location.hash);
+  if (index === undefined) hidePreview();
+  else showPreview(index);
+}
+
+function selectProject(index, push = false) {
+  const hash = hashFor(projects[index].id);
+  if (push) history.pushState(null, '', hash);
+  else history.replaceState(null, '', hash);
+  syncPreview();
+}
+
+function stepProject(direction) {
+  if (active === -1) return;
+  animateDirection = direction;
+  selectProject((active + direction + projects.length) % projects.length);
 }
 
 function dismissPreview() {
   history.replaceState(null, '', location.pathname + location.search);
-  updatePreview();
+  syncPreview();
 }
 
-projects.addEventListener('click', event => {
-  if (overlay.hidden) return;
-  event.preventDefault();
-  close.focus();
-});
 document.addEventListener('click', event => {
-  const link = event.target.closest('a[href="#pitpad"]');
-  if (link && overlay.hidden) opener = link;
+  const link = event.target.closest('a[href^="#"]');
+  const index = lookup.get(link?.hash);
+  if (index === undefined || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (active === -1) opener = link;
+  selectProject(index, active === -1);
 });
 close.addEventListener('click', dismissPreview);
 overlay.addEventListener('click', event => {
   if (event.target === overlay) dismissPreview();
 });
+overlay.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => stepProject(Number(button.dataset.step))));
+
+let wheelTotal = 0;
+let lastWheel = 0;
+let wheelLatched = false;
+overlay.addEventListener('wheel', event => {
+  if (active === -1 || event.ctrlKey) return;
+  const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+  if (!horizontal && matchMedia('(max-width: 800px)').matches && overlay.scrollHeight > overlay.clientHeight + 4) return;
+  event.preventDefault();
+  if (event.timeStamp - lastWheel > 140) {
+    wheelTotal = 0;
+    wheelLatched = false;
+  }
+  lastWheel = event.timeStamp;
+  if (wheelLatched) return;
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? overlay.clientHeight : 1;
+  wheelTotal += (horizontal ? event.deltaX : event.deltaY) * unit;
+  if (Math.abs(wheelTotal) >= 38) {
+    wheelLatched = true;
+    stepProject(Math.sign(wheelTotal));
+  }
+}, { passive: false });
+
+let swipe;
+panel.addEventListener('touchstart', event => {
+  const touch = event.touches[0];
+  swipe = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+}, { passive: true });
+panel.addEventListener('touchcancel', () => { swipe = null; });
+panel.addEventListener('touchend', event => {
+  if (!swipe) return;
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - swipe.x;
+  const dy = touch.clientY - swipe.y;
+  if (Math.abs(dx) >= 45 && Math.abs(dx) > 1.65 * Math.abs(dy)) stepProject(-Math.sign(dx));
+  swipe = null;
+}, { passive: true });
+
 document.addEventListener('keydown', event => {
-  if (overlay.hidden) return;
+  if (active === -1) return;
   if (event.key === 'Escape') {
     event.preventDefault();
     dismissPreview();
   }
+  if (['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(event.key)) {
+    event.preventDefault();
+    stepProject(['ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 1);
+  }
   if (event.key !== 'Tab') return;
-  const items = [...panel.querySelectorAll('button, a[href]')];
+  const items = [...panel.querySelectorAll('button, a[href]:not([hidden])')];
   const next = event.shiftKey ? -1 : 1;
   const current = items.indexOf(document.activeElement);
   event.preventDefault();
   items[(current < 0 ? (event.shiftKey ? items.length - 1 : 0) : (current + next + items.length) % items.length)].focus();
 });
-addEventListener('hashchange', updatePreview);
-updatePreview();
+addEventListener('hashchange', syncPreview);
+addEventListener('popstate', syncPreview);
+syncPreview();
 
 const links = Object.fromEntries([...stage.querySelectorAll('.charm-link')].map(link => [link.classList[1], link]));
 import('./keychain.js').then(({ mountKeychain }) => {
-  mountKeychain(stage, {
-    onActivate: (id) => {
-      if (id === 'kart') {
-        opener = links.kart;
-        location.hash = 'pitpad';
-      } else {
-        links[id]?.click();
-      }
-    },
+  const mountPreview = mountKeychain(stage, {
+    onActivate: id => links[id]?.click(),
     onReady: () => stage.classList.add('is-ready'),
   });
+  updateModels = id => {
+    updateModels = mountPreview(modelStage, modelButtons);
+    updateModels(id);
+  };
+  updateDetailModel = id => {
+    const slots = soloIds.map(charm => {
+      const area = document.createElement('div');
+      area.className = 'preview-hero-slot';
+      area.dataset.charm = charm;
+      detailStage.append(area);
+      return area;
+    });
+    updateDetailModel = mountPreview(detailStage, slots, { solo: true });
+    updateDetailModel(id);
+  };
+  if (active !== -1) {
+    const id = projects[active].id;
+    updateModels(id);
+    if (soloIds.includes(id)) updateDetailModel(id);
+  }
 }).catch(error => {
   console.warn('Keychain preview unavailable', error);
 });
