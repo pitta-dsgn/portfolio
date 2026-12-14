@@ -60,6 +60,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #1b1b1c; outline-offs
 .keychain {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   width: min(100%, 630px);
   height: clamp(400px, calc(100svh - 411px), 613px);
 }
@@ -126,7 +127,7 @@ body.preview-open { overflow: hidden; }
   margin-inline: auto;
   padding: clamp(24px, 2.5vw, 36px);
   overflow: hidden;
-  background: #f4f4f5e8;
+  background: radial-gradient(ellipse 180px 130px at 67% 5%, #59d9ce29, transparent 78%), #f4f4f5e8;
   border-radius: 68px;
   backdrop-filter: blur(35px);
   box-shadow: 0 8px 40px #00000006, inset 0 0 8px 4px #ffffffad, inset 0 0 0 1px #e9e9eb;
@@ -208,7 +209,7 @@ body.preview-open { overflow: hidden; }
   .about-link img { width: 30px; height: 30px; }
   .keychain { height: clamp(370px, 78vw, 510px); }
   .desktop-break { display: none; }
-  .project-overlay { top: 116px; padding-inline: 16px; }
+  .project-overlay { top: calc(var(--header-height, 106px) + 10px); padding-inline: 16px; background: #ffffffb8; }
   .project-panel { grid-template-columns: 1fr; gap: 20px; min-height: auto; padding: 18px; border-radius: 32px; }
   .preview-art { grid-row: 2; border-radius: 23px; padding: 18px; }
   .preview-side { grid-row: 1; }
@@ -221,12 +222,12 @@ body.preview-open { overflow: hidden; }
   .preview-close { width: 44px; height: 44px; }
 }
 @media (max-width: 500px) {
-  .site-header { padding: 16px; gap: 6px; font-size: 14px; justify-content: space-between; }
+  .site-header { padding: 16px 12px 8px; gap: 6px; font-size: 13px; justify-content: space-between; }
+  .site-nav, .contact-nav { gap: 4px; }
   .contact-nav { margin-left: 0; }
-  .glass-pill { min-height: 40px; padding: 6px 8px; }
+  .glass-pill { min-height: 40px; padding: 6px 7px; }
   .about-link img { width: 24px; height: 24px; }
   .cv-link { min-width: 36px; }
   .city-clock { flex-basis: 100%; padding-left: 8px; font-size: 13px; }
   .keychain { width: calc(100% + 24px); height: min(108vw, 470px); }
-  .project-overlay { top: 90px; }
 }

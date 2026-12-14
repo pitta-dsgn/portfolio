@@ -21,6 +21,10 @@ const contacts = document.querySelector('.contact-nav');
 const about = document.querySelector('.about-link');
 const stage = document.querySelector('#keychain');
 let opener = null;
+const header = document.querySelector('.site-header');
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+}).observe(header);
 
 function updatePreview() {
   const open = ['#pitpad', '#projects', '#project-pitpad'].includes(location.hash);
