@@ -1408,6 +1408,32 @@ export function mountKeychain(stage, { onActivate, onReady }) {
 }
 
 
+function previewSilhouettePoints(model) {
+  // Support vertices are enough to track the visible bounds when a charm rolls.
+  const directions = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    if (x || y || z) directions.push(new THREE.Vector3(x, y, z));
+  }
+  const scores = new Float64Array(directions.length).fill(-Infinity);
+  const points = directions.map(() => new THREE.Vector3());
+  const vertex = new THREE.Vector3();
+  model.updateMatrixWorld(true);
+  model.traverseVisible(mesh => {
+    if (!mesh.isMesh) return;
+    const positions = mesh.geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      vertex.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
+      for (let j = 0; j < directions.length; j++) {
+        const score = vertex.dot(directions[j]);
+        if (score <= scores[j]) continue;
+        scores[j] = score;
+        points[j].copy(vertex);
+      }
+    }
+  });
+  return points;
+}
+
 function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
   const scene = new THREE.Scene();
   const fieldOfView = 42;
@@ -1451,9 +1477,17 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     model.position.set(0, 0, 0);
     model.scale.setScalar(1);
     model.rotation.set(...tilt[id]);
-    const bounds = new THREE.Box3().setFromObject(model);
+    const bounds = new THREE.Box3().setFromObject(model, !solo);
     const size = bounds.getSize(new THREE.Vector3());
     model.position.copy(bounds.getCenter(new THREE.Vector3()).negate());
+    const silhouette = solo ? null : previewSilhouettePoints(model);
+    const anchor = solo ? null : document.createElement('span');
+    if (anchor) {
+      anchor.className = 'preview-charm-center';
+      anchor.setAttribute('aria-hidden', 'true');
+      Object.assign(anchor.style, { position:'absolute', left:'50%', top:'50%', pointerEvents:'none' });
+      button.append(anchor);
+    }
     const holder = new THREE.Group();
     holder.add(model);
     scene.add(holder);
@@ -1461,7 +1495,7 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     button.addEventListener('pointerleave', () => { hovered = null; requestPaint(); });
     button.addEventListener('focus', () => { hovered = id; requestPaint(); });
     button.addEventListener('blur', () => { hovered = null; requestPaint(); });
-    return { id, button, holder, size };
+    return { id, button, holder, size, silhouette, anchor };
   });
 
   let active;
@@ -1477,6 +1511,31 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
   function requestPaint() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
+  const projected = new THREE.Vector3();
+  function centerSilhouette(holder, points, projection, targetX, targetY, areaWidth, areaHeight, width, height) {
+    for (let pass = 0; pass < 2; pass++) {
+      holder.updateMatrixWorld(true);
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      for (const point of points) {
+        projected.copy(point).applyMatrix4(holder.matrixWorld).project(camera);
+        const x = (1 + projected.x) * width / 2;
+        const y = (1 - projected.y) * height / 2;
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+      if (pass === 0) {
+        const fit = Math.min(1, areaWidth * .72 / (right - left), areaHeight * .74 / (bottom - top));
+        if (fit < .995) {
+          holder.scale.multiplyScalar(fit);
+          continue;
+        }
+      }
+      holder.position.x += (targetX - (left + right) / 2) * projection;
+      holder.position.y -= (targetY - (top + bottom) / 2) * projection;
+      if (pass === 0 && Math.max(Math.abs(targetX - (left + right) / 2), Math.abs(targetY - (top + bottom) / 2)) < .65) break;
+    }
+  }
+
   function paint(now) {
     frame = 0;
     if (software && now - lastPaint < 32 && now < paintUntil) {
@@ -1504,14 +1563,15 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     const stageBounds = stage.getBoundingClientRect();
     const scaleX = width / stageBounds.width;
     const scaleY = height / stageBounds.height;
-    for (const { id, button, holder, size } of views) {
+    for (const { id, button, holder, size, silhouette, anchor } of views) {
       holder.visible = !solo || id === active;
       if (!holder.visible) continue;
       const bounds = button.getBoundingClientRect();
       const areaWidth = bounds.width * scaleX;
       const areaHeight = bounds.height * scaleY;
-      const x = (bounds.left - stageBounds.left + bounds.width / 2) * scaleX;
-      const y = (bounds.top - stageBounds.top + bounds.height / 2) * scaleY;
+      const center = anchor?.getBoundingClientRect();
+      const x = ((center?.left ?? bounds.left + bounds.width / 2) - stageBounds.left) * scaleX;
+      const y = ((center?.top ?? bounds.top + bounds.height / 2) - stageBounds.top) * scaleY;
 
       // The DOM handles the projected hit areas. The meshes have real camera depth.
       const prominence = solo ? 1 : THREE.MathUtils.clamp((button.offsetWidth / width - .17) / .22, 0, 1);
@@ -1531,6 +1591,7 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
       holder.rotation.y = (solo ? 0 : (x / width - .42) * .32 * (1 - prominence)) + (isHovered ? .20 : 0);
       const roll = solo ? 0 : (x / width - .37) * .46;
       holder.rotation.z = roll + (isHovered ? .05 : 0);
+      if (silhouette && holder.visible) centerSilhouette(holder, silhouette, projection, x, y, areaWidth, areaHeight, width, height);
     }
     if (software) renderer.render([0, 159, 150], .31, false, .72);
     else renderer.render(scene, camera);
