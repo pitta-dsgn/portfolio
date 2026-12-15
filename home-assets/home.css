@@ -5,6 +5,8 @@
   color: #1b1b1c;
   background: #fff;
   --gutter: clamp(24px, 4.167vw, 60px);
+  --page-frame: 1560px;
+  --preview-padding: clamp(18px, 3.5dvh, 36px);
   --glass: linear-gradient(150deg, #f3f3f4 0%, #fff 72%);
 }
 
@@ -33,7 +35,7 @@ a:focus, button:focus, .project-panel:focus { outline: none; }
   z-index: 3;
   display: flex;
   align-items: center;
-  max-width: 1560px;
+  max-width: var(--page-frame);
   margin-inline: auto;
   padding: clamp(12px, 1.53vw, 22px) var(--gutter) 0;
   gap: 32px;
@@ -140,9 +142,9 @@ body.preview-open { overflow: hidden; }
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   width: 100%;
-  max-width: 1328px;
+  max-width: calc(var(--page-frame) - 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(18px, 3.5dvh, 36px);
+  padding: var(--preview-padding);
   overflow: hidden;
   background:
     linear-gradient(140deg, #fff9, #fff2 47%, #ebf1f978),
@@ -213,7 +215,7 @@ body.preview-open { overflow: hidden; }
   container-type: inline-size;
   /* The left edge of the model in the large slot lines up with the title. */
   left: calc(var(--wheel-width) * -.14);
-  top: max(calc(-1 * clamp(18px, 3.5dvh, 36px)), calc(var(--title-top) - var(--wheel-width) * .63 - 13px));
+  top: calc(-1 * var(--preview-padding));
 }
 .preview-models, .preview-charm-buttons {
   position: absolute;
@@ -322,7 +324,6 @@ body.preview-open { overflow: hidden; }
   .about-link img { width: 30px; height: 30px; }
   .keychain { height: clamp(370px, 78vw, 510px); }
   .desktop-break { display: none; }
-  .project-overlay { padding-inline: 16px; }
   .project-panel { touch-action: pan-y; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 16px; border-radius: 32px; }
   .project-panel:has(.case-link[hidden]) { grid-template-rows: auto minmax(0, 1fr); }
@@ -344,7 +345,8 @@ body.preview-open { overflow: hidden; }
   .preview-close { width: 42px; height: 42px; }
 }
 @media (max-width: 500px) {
-  .site-header { padding: 8px 12px 4px; gap: 6px; font-size: 13px; justify-content: space-between; }
+  :root { --gutter: 12px; }
+  .site-header { padding-block: 8px 4px; gap: 6px; font-size: 13px; justify-content: space-between; }
   .site-nav, .contact-nav { gap: 4px; }
   .contact-nav { margin-left: 0; }
   .glass-pill { min-height: 40px; padding: 6px 7px; }
@@ -354,7 +356,8 @@ body.preview-open { overflow: hidden; }
   .keychain { width: calc(100% + 24px); height: min(108vw, 470px); }
 }
 @media (max-width: 375px) {
-  .site-header { padding-inline: 9px; gap: 5px; font-size: 12px; }
+  :root { --gutter: 9px; }
+  .site-header { gap: 5px; font-size: 12px; }
   .site-nav, .contact-nav { gap: 3px; }
   .glass-pill { padding-inline: 5px; }
 }
