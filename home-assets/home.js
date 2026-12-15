@@ -15,16 +15,16 @@ updateClock();
 setInterval(updateClock, 15_000);
 
 const projects = [
-  { id: 'sber', title: 'Сбер', description: 'Командный проект на воркшопе Сбера в Сочи',
-    tags: ['Воркшоп', 'Командный проект'], image: 'home-assets/project-sber.webp' },
+  { id: 'sber', title: 'ИНТЦ «Сириус»', description: 'Цифровая афиша мероприятий. Командный проект за сутки на воркшопе «Макет+» от Сбера и aaa.design.',
+    tags: ['Воркшоп', 'Командный проект'], image: 'home-assets/sirius-home.webp', certificate: true },
   { id: 'april', title: 'Апрель', description: 'Проект для сети аптек «Апрель»',
-    tags: ['Аптека'], image: 'home-assets/project-april.webp' },
+    tags: ['Аптека'], image: 'home-assets/project-april.webp', prototype: 'https://pitta-dsgn.github.io/uxtest/' },
   { id: 'kart', title: 'Pitpad', description: 'Веб-платформа\nдля менеджеров команд картинга',
     tags: ['Responsive', 'B2C', 'SaaS', 'В разработке'], image: 'home-assets/phones.png', href: 'pitboard/' },
   { id: 'hmi', title: 'ТКЗ — HMI', description: 'Интерфейс управления судовым краном-манипулятором',
     tags: ['B2B', 'HMI', '2023–2025'], image: 'home-assets/project-hmi.webp' },
   { id: 'trophy', title: 'Design Boost', description: 'Два первых места в дизайн-челленджах Т-Банка',
-    tags: ['2 первых места', 'Design challenge'], image: 'home-assets/project-trophy.webp' },
+    tags: ['2 первых места', 'Design challenge'], image: 'home-assets/project-trophy.webp', prototype: 'https://pitta-dsgn.github.io/taya/' },
   { id: 'star', title: 'Концепты', description: 'Дизайн-эксперименты с иконками для мобильных приложений',
     tags: ['UI', 'Иконки', '30 days 30 icons'], image: 'home-assets/project-star.webp' },
 ];
@@ -47,12 +47,14 @@ const title = document.querySelector('#preview-title');
 const description = document.querySelector('#preview-description');
 const copy = document.querySelector('.preview-copy');
 const tags = document.querySelector('.tags');
-const caseLink = document.querySelector('a.case-link');
+const caseLink = document.querySelector('.case-details');
+const prototypeLink = document.querySelector('.prototype-link');
+const certificateLink = document.querySelector('.preview-certificate');
 const casePending = document.querySelector('.case-pending');
 const position = document.querySelector('.preview-position');
 const modelStage = document.querySelector('.preview-models');
 const detailStage = document.querySelector('.preview-hero-model');
-const soloIds = ['sber', 'april'];
+const soloIds = ['april'];
 const charmButtons = document.querySelector('.preview-charm-buttons');
 // The six circles from Ellipse 770, relative to the union's upper-left corner.
 const wheelSlots = [[0, 0, 104], [25.17, 72.10, 128], [81.91, 126.91, 200],
@@ -122,6 +124,10 @@ function swapProject(index, wasOpen) {
     return tag;
   }));
   image.src = project.image;
+  certificateLink.hidden = !project.certificate;
+  art.classList.toggle('has-certificate', Boolean(project.certificate));
+  prototypeLink.hidden = !project.prototype;
+  if (project.prototype) prototypeLink.href = project.prototype;
   image.alt = soloIds.includes(project.id) ? 'Подвеска проекта «' + project.title + '»' : 'Экраны проекта «' + project.title + '»';
   detailStage.hidden = !soloIds.includes(project.id);
   if (!detailStage.hidden) updateDetailModel?.(project.id);

@@ -744,6 +744,13 @@ function createTrophyCanvas(THREE, stage, scene, camera, transparent = false) {
         drawTriangle(points,a,b,c,shade,cullBack,turquoise,embeddedPin,hmiPart,pixelScreen,kartPart,decal,pigment,surfaceRoughness);
       }
     });
+    for (let i=0; i<data.length; i+=4) {
+      if (!Number.isFinite(zBuffer[i/4])) continue;
+      for (let channel=0; channel<3; channel++) {
+        const value=data[i+channel];
+        data[i+channel]=value-.10*value*(1-value/275);
+      }
+    }
     ctx.putImageData(pixels,0,0);
 
     function drawTriangle(p,a,b,c,shade,cullBack,turquoise,embeddedPin,hmiPart,pixelScreen,kartPart,decal,pigment,surfaceRoughness){
@@ -1221,15 +1228,15 @@ export function mountKeychain(stage, { onActivate, onReady }) {
     renderer=new THREE.WebGLRenderer({antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.04;
+    renderer.toneMappingExposure=.92;
     const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
     environment=pmrem.fromScene(room,.05);
     scene.environment=environment.texture;
-    scene.environmentIntensity=1.19;
+    scene.environmentIntensity=1.05;
     pmrem.dispose();room.dispose();
-    const key=new THREE.DirectionalLight('#fffaf3',1.45);
+    const key=new THREE.DirectionalLight('#fffaf3',1.32);
     key.position.set(-4,5,6);
-    const fill=new THREE.DirectionalLight('#effcff',.65);
+    const fill=new THREE.DirectionalLight('#effcff',.49);
     fill.position.set(3,0,5);
     scene.add(key,fill);
   } catch(error) {
@@ -1447,14 +1454,15 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0xffffff, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = .92;
     const generator = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
     environment = generator.fromScene(room, .05);
     scene.environment = environment.texture;
-    scene.environmentIntensity = 1.15;
+    scene.environmentIntensity = 1.04;
     room.dispose();
     generator.dispose();
-    const light = new THREE.DirectionalLight('#fffaf3', 1.6);
+    const light = new THREE.DirectionalLight('#fffaf3', 1.42);
     light.position.set(-80, 110, 150);
     scene.add(light);
   } catch {
