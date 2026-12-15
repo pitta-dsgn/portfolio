@@ -188,12 +188,12 @@ body.preview-open { overflow: hidden; }
   top: calc(-1 * clamp(18px, 3.5dvh, 36px));
   right: calc(-1 * clamp(18px, 3.5dvh, 36px));
 }
-.preview-models, .preview-charm-buttons, .wheel-surface {
+.preview-models, .preview-charm-buttons {
   position: absolute;
   inset: 0;
 }
 /* 720px perspective, -65px depth and a 26deg pitch from Figma's parent frame. */
-.preview-charm-buttons, .wheel-surface {
+.preview-charm-buttons {
   transform-origin: 77.72% -2.31%;
   transform: perspective(139.30cqw) translateZ(-12.58cqw) rotateX(26deg);
 }
@@ -202,12 +202,10 @@ body.preview-open { overflow: hidden; }
   width: 100%; height: 100%; display: block;
   filter: drop-shadow(0 3px 4px #181d2336);
 }
-.wheel-surface { pointer-events: none; opacity: .76; }
-.wheel-surface span {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff;
+@property --plate-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 145deg;
 }
 .preview-charm {
   position: absolute;
@@ -218,9 +216,10 @@ body.preview-open { overflow: hidden; }
   border: 0;
   border-radius: 50%;
   color: #24292b;
-  background: transparent;
+  background: linear-gradient(var(--plate-angle), #fff 2%, #ffffffed 53%, #ffffff9e);
+  box-shadow: inset 0 1px 2px #fff9;
   transition: left .44s cubic-bezier(.22,.74,.28,1), top .44s cubic-bezier(.22,.74,.28,1),
-    width .44s cubic-bezier(.22,.74,.28,1);
+    width .44s cubic-bezier(.22,.74,.28,1), --plate-angle .44s cubic-bezier(.22,.74,.28,1);
 }
 .preview-charm.wheel-jump { transition: none; }
 .preview-charm:hover, .preview-charm[aria-pressed="true"] { z-index: 1; }

@@ -1515,7 +1515,7 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
       const depth = solo ? 0 : planeZ + width * (.09 * prominence - .08 * (1 - prominence));
       const projection = (cameraDistance - depth) / cameraDistance;
       const isHovered = id === hovered;
-      const norm = Math.min(areaWidth * .82 / size.x, areaHeight * .85 / size.y);
+      const norm = Math.min(areaWidth * (solo ? .82 : .64) / size.x, areaHeight * (solo ? .85 : .66) / size.y);
       const wrapProgress = button.classList.contains('wheel-jump') ? Number(getComputedStyle(button).opacity) : 1;
       holder.visible = wrapProgress > .04;
       const emphasis = 1 + .10 * prominence + (isHovered ? .11 : 0);
@@ -1524,7 +1524,8 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
         -height / 2 - (y - height / 2) * projection, depth);
       holder.rotation.x = solo ? 0 : .27 * (1 - prominence);
       holder.rotation.y = (solo ? 0 : (x / width - .42) * .32 * (1 - prominence)) + (isHovered ? .20 : 0);
-      holder.rotation.z = isHovered ? .05 : 0;
+      const roll = solo ? 0 : (x / width - .37) * .46;
+      holder.rotation.z = roll + (isHovered ? .05 : 0);
     }
     if (software) renderer.render([0, 159, 150], .31, false, .72);
     else renderer.render(scene, camera);
