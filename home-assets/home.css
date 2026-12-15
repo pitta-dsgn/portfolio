@@ -116,7 +116,6 @@ body.preview-open { overflow: hidden; }
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   overscroll-behavior: contain;
-  animation: preview-wash .42s ease both;
   padding: 0 var(--gutter) clamp(10px, 2.4dvh, 26px);
 }
 .project-panel {
@@ -135,7 +134,7 @@ body.preview-open { overflow: hidden; }
   background:
     linear-gradient(140deg, #fff9, #fff2 47%, #ebf1f978),
     radial-gradient(ellipse 43% 32% at 62% 0, #c2efee50, transparent 78%),
-    #f5f8fc3d;
+    #e8ebee3d;
   border-radius: 68px;
   transform-origin: 50% 30%;
   backdrop-filter: blur(10px) saturate(1.35);
@@ -158,10 +157,9 @@ body.preview-open { overflow: hidden; }
   pointer-events: none;
   background: linear-gradient(132deg, #fff9, transparent 21%, transparent 74%, #fff6);
 }
-.project-overlay.is-closing { animation: preview-wash-out .20s ease-out both; pointer-events: none; }
-.project-overlay.is-closing .project-panel { transform: translateY(8px) scale(.982); }
-@keyframes preview-wash { from { background-color: #fff0; } to { background-color: #e8ebee3d; } }
-@keyframes preview-wash-out { to { opacity: 0; } }
+.project-overlay.is-closing { pointer-events: none; }
+.project-overlay.is-closing .project-panel { animation: preview-close .20s ease-out both; }
+@keyframes preview-close { to { opacity: 0; transform: translateY(8px) scale(.982); } }
 
 .preview-art {
   position: relative;
@@ -303,7 +301,7 @@ body.preview-open { overflow: hidden; }
   .about-link img { width: 30px; height: 30px; }
   .keychain { height: clamp(370px, 78vw, 510px); }
   .desktop-break { display: none; }
-  .project-overlay { padding-inline: 16px; background-image: linear-gradient(#fff5, #fff9); }
+  .project-overlay { padding-inline: 16px; }
   .project-panel { touch-action: pan-y; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 32px; }
   .preview-art { grid-row: 2; border-radius: 23px; padding: 10px; }
@@ -355,5 +353,5 @@ body.preview-open { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-overlay, .preview-charm { animation: none; transition: none; }
+  .project-overlay.is-closing .project-panel, .preview-charm { animation: none; transition: none; }
 }
