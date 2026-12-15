@@ -1409,8 +1409,9 @@ export function mountKeychain(stage, { onActivate, onReady }) {
 
 function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(0, 1, 0, -1, .1, 500);
-  camera.position.z = 200;
+  const fieldOfView = 42;
+  const camera = new THREE.PerspectiveCamera(fieldOfView, 1, .1, 2000);
+  let cameraDistance;
   let renderer;
   let environment;
   let software = false;
@@ -1488,27 +1489,42 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     if (width !== lastWidth || height !== lastHeight) {
       lastWidth = width;
       lastHeight = height;
-      camera.right = width;
-      camera.bottom = -height;
+      cameraDistance = height / (2 * Math.tan(THREE.MathUtils.degToRad(fieldOfView / 2)));
+      camera.aspect = width / height;
+      camera.position.set(width / 2, -height / 2, cameraDistance);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld(true);
       renderer.setSize(width, height, false);
     }
+    const stageBounds = stage.getBoundingClientRect();
+    const scaleX = width / stageBounds.width;
+    const scaleY = height / stageBounds.height;
     for (const { id, button, holder, size } of views) {
       holder.visible = !solo || id === active;
       if (!holder.visible) continue;
-      const area = button.offsetWidth;
-      const isActive = id === active;
+      const bounds = button.getBoundingClientRect();
+      const areaWidth = bounds.width * scaleX;
+      const areaHeight = bounds.height * scaleY;
+      const x = (bounds.left - stageBounds.left + bounds.width / 2) * scaleX;
+      const y = (bounds.top - stageBounds.top + bounds.height / 2) * scaleY;
+
+      // The DOM handles the projected hit areas. The meshes have real camera depth.
+      const prominence = solo ? 1 : THREE.MathUtils.clamp((button.offsetWidth / width - .17) / .22, 0, 1);
+      const planeZ = (button.offsetTop + button.offsetHeight / 2 + height * .023) *
+        Math.sin(THREE.MathUtils.degToRad(26)) - width * .126;
+      const depth = solo ? 0 : planeZ + width * (.09 * prominence - .08 * (1 - prominence));
+      const projection = (cameraDistance - depth) / cameraDistance;
       const isHovered = id === hovered;
-      const ratio = Math.min(area * .80 / size.x, button.offsetHeight * .80 / size.y);
+      const norm = Math.min(areaWidth * .82 / size.x, areaHeight * .85 / size.y);
       const wrapProgress = button.classList.contains('wheel-jump') ? Number(getComputedStyle(button).opacity) : 1;
       holder.visible = wrapProgress > .04;
-      const scale = ratio * (isHovered ? 1.12 : isActive ? 1.06 : .91) * (wrapProgress > .98 ? 1 : Math.max(.18, wrapProgress));
-      holder.scale.setScalar(scale);
-      holder.position.set(button.offsetLeft + area / 2,
-        -(button.offsetTop + button.offsetHeight / 2), isActive ? 6 : 0);
-      holder.rotation.y = isHovered ? .21 : 0;
-      holder.rotation.z = isHovered ? .07 : 0;
+      const emphasis = 1 + .10 * prominence + (isHovered ? .11 : 0);
+      holder.scale.setScalar(norm * projection * emphasis * Math.max(.18, wrapProgress));
+      holder.position.set(width / 2 + (x - width / 2) * projection,
+        -height / 2 - (y - height / 2) * projection, depth);
+      holder.rotation.x = solo ? 0 : .27 * (1 - prominence);
+      holder.rotation.y = (solo ? 0 : (x / width - .42) * .32 * (1 - prominence)) + (isHovered ? .20 : 0);
+      holder.rotation.z = isHovered ? .05 : 0;
     }
     if (software) renderer.render([0, 159, 150], .31, false, .72);
     else renderer.render(scene, camera);

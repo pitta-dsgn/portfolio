@@ -57,12 +57,12 @@ const detailStage = document.querySelector('.preview-hero-model');
 const soloIds = ['sber', 'april'];
 const charmButtons = document.querySelector('.preview-charm-buttons');
 const wheelSurface = document.querySelector('.wheel-surface');
-// Circle bounds from the Figma wheel, normalized to the slightly oval arc.
-const wheelSlots = [[0, 0, 104], [25, 72, 128], [82, 127, 200],
-  [239, 215, 128], [343, 238, 104], [429, 240, 88]];
+// The six circles from Ellipse 770, relative to the union's upper-left corner.
+const wheelSlots = [[0, 0, 104], [25.17, 72.10, 128], [81.91, 126.91, 200],
+  [239.30, 214.53, 128], [342.86, 238.02, 104], [428.88, 240.10, 88]];
 const centerSlot = 2;
-const wheelWidth = 517;
-const wheelHeight = 343;
+const wheelWidth = 516.88;
+const wheelHeight = 342.54;
 const wheelDuration = 440;
 mountGlassOptics(panel);
 

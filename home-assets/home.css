@@ -183,13 +183,19 @@ body.preview-open { overflow: hidden; }
 .preview-charms {
   position: absolute;
   width: min(39vw, 46dvh, 510px);
-  aspect-ratio: 517 / 343;
+  aspect-ratio: 516.88 / 342.54;
+  container-type: inline-size;
   top: calc(-1 * clamp(18px, 3.5dvh, 36px));
   right: calc(-1 * clamp(18px, 3.5dvh, 36px));
 }
 .preview-models, .preview-charm-buttons, .wheel-surface {
   position: absolute;
   inset: 0;
+}
+/* 720px perspective, -65px depth and a 26deg pitch from Figma's parent frame. */
+.preview-charm-buttons, .wheel-surface {
+  transform-origin: 77.72% -2.31%;
+  transform: perspective(139.30cqw) translateZ(-12.58cqw) rotateX(26deg);
 }
 .preview-models { z-index: 1; pointer-events: none; }
 .preview-models canvas {
