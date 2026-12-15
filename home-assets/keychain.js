@@ -900,9 +900,10 @@ function createBundleAcrylic(isApril) {
   print.translate(-100,-100,0);
   print.scale(logoWidth/200,-logoWidth/200,1);
   const centers=isApril?aprilPrintCenters:[0];
+  const printClearance = .008;
   for(const y of centers)for(const side of [1,-1]){
     const logo=new THREE.Mesh(print,white);
-    logo.position.set(0,y,side*(thickness/2+bevel+.002));
+    logo.position.set(0,y,side*(thickness/2+bevel+printClearance));
     logo.rotation.set(0,side<0?Math.PI:0,isApril?0:side*.42);
     logo.userData.ignoreBundleHit=true;
     body.add(logo);
@@ -1491,6 +1492,10 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
       lastHeight = height;
       cameraDistance = height / (2 * Math.tan(THREE.MathUtils.degToRad(fieldOfView / 2)));
       camera.aspect = width / height;
+      // The preview has a shallow scene. Tight clipping planes preserve depth
+      // precision for the print on the acrylic, even at desktop sizes.
+      camera.near = cameraDistance * .15;
+      camera.far = cameraDistance * 3;
       camera.position.set(width / 2, -height / 2, cameraDistance);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld(true);
