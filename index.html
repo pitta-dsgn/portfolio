@@ -60,33 +60,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </main>
 
   <section class="project-overlay" id="project-preview" hidden>
-    <div class="project-panel" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="project-panel" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1">
       <div class="preview-art">
         <img id="preview-image" src="home-assets/phones.png" width="696" height="678" alt="">
         <div class="preview-hero-model" aria-hidden="true" hidden></div>
       </div>
       <div class="preview-side">
+        <button class="preview-close" type="button" aria-label="Закрыть превью">
+          <img src="home-assets/close.svg" alt="" width="20" height="20">
+        </button>
         <nav class="preview-charms" aria-label="Выбрать проект">
           <div class="preview-models" aria-hidden="true"></div>
           <div class="preview-charm-buttons"></div>
         </nav>
-        <button class="preview-close" type="button" aria-label="Закрыть превью">
-          <img src="home-assets/close.svg" alt="" width="20" height="20">
-        </button>
         <div class="preview-copy">
           <h2 id="preview-title"></h2>
           <p id="preview-description"></p>
           <ul class="tags" aria-label="О проекте"></ul>
         </div>
-        <div class="preview-actions">
-          <div class="preview-pagination" aria-label="Листать проекты">
-            <button type="button" class="glass-step" data-step="-1" aria-label="Предыдущий проект">‹</button>
-            <span class="preview-position" aria-live="polite"></span>
-            <button type="button" class="glass-step" data-step="1" aria-label="Следующий проект">›</button>
-          </div>
-          <a class="case-link" href="pitboard/"><span>Подробнее о кейсе</span> <img src="home-assets/arrow.svg" alt="" width="20" height="20"></a>
-        </div>
+        <span class="preview-position visually-hidden" aria-live="polite"></span>
       </div>
+      <a class="case-link" href="pitboard/" target="_blank" rel="noopener"><span>Подробнее о кейсе</span> <img src="home-assets/arrow.svg" alt="" width="20" height="20"></a>
     </div>
   </section>
 </body>

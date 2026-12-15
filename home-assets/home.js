@@ -131,8 +131,7 @@ function swapProject(index, wasOpen) {
   if (project.href) caseLink.href = project.href;
   caseLink.querySelector('span').textContent = project.action || 'Подробнее о кейсе';
   rotateWheel(index, wasOpen && !reduceMotion.matches);
-  position.textContent = (index + 1) + ' / ' + projects.length;
-  position.setAttribute('aria-label', project.title + ', ' + (index + 1) + ' из ' + projects.length);
+  position.textContent = project.title + ', ' + (index + 1) + ' из ' + projects.length;
   updateModels?.(project.id, wasOpen && !reduceMotion.matches ? wheelDuration : 0);
 }
 
@@ -149,7 +148,7 @@ function showPreview(index) {
   overlay.scrollTop = 0;
   swapProject(index, wasOpen);
   if (!wasOpen) {
-    close.focus({ preventScroll: true });
+    panel.focus({ preventScroll: true });
     if (!reduceMotion.matches) {
       panel.getAnimations().forEach(animation => animation.cancel());
       panel.animate([
@@ -160,11 +159,11 @@ function showPreview(index) {
     }
   } else if (!reduceMotion.matches) {
     const direction = animateDirection || 1;
-    for (const element of [art, copy]) {
-      element.getAnimations().forEach(animation => animation.cancel());
-      element.animate([{ opacity: .18, transform: 'translateY(' + 12 * direction + 'px)' },
-        { opacity: 1, transform: 'none' }], { duration: 290, easing: 'ease-out' });
-    }
+    for (const element of [art, copy]) element.getAnimations().forEach(animation => animation.cancel());
+    const timing = { duration: 290, easing: 'ease-out' };
+    art.animate([{ opacity: .18, transform: 'translateY(' + 12 * direction + 'px)' },
+      { opacity: 1, transform: 'none' }], timing);
+    copy.animate([{ opacity: .18 }, { opacity: 1 }], timing);
   }
   animateDirection = 0;
 }
@@ -223,7 +222,6 @@ close.addEventListener('click', dismissPreview);
 overlay.addEventListener('click', event => {
   if (event.target === overlay) dismissPreview();
 });
-overlay.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => stepProject(Number(button.dataset.step))));
 
 let wheelTotal = 0;
 let lastWheel = 0;
@@ -262,7 +260,13 @@ panel.addEventListener('touchend', event => {
   swipe = null;
 }, { passive: true });
 
+document.addEventListener('pointerdown', () => {
+  document.documentElement.classList.remove('keyboard-navigation');
+}, { passive: true, capture: true });
 document.addEventListener('keydown', event => {
+  if (event.key === 'Tab' || ['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(event.key)) {
+    document.documentElement.classList.add('keyboard-navigation');
+  }
   if (active === -1) return;
   if (event.key === 'Escape') {
     event.preventDefault();
