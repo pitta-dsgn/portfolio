@@ -16,10 +16,9 @@ setInterval(updateClock, 15_000);
 
 const projects = [
   { id: 'sber', title: 'Сбер', description: 'Командный проект на воркшопе Сбера в Сочи',
-    tags: ['Воркшоп', 'Командный проект', 'Кейс готовится'], image: 'home-assets/project-sber.webp' },
+    tags: ['Воркшоп', 'Командный проект'], image: 'home-assets/project-sber.webp' },
   { id: 'april', title: 'Апрель', description: 'Проект для сети аптек «Апрель»',
-    tags: ['Аптека', 'Кейс готовится'], image: 'home-assets/project-april.webp',
-    href: 'https://pitta-dsgn.github.io/uxtest/', action: 'Посмотреть прототип' },
+    tags: ['Аптека'], image: 'home-assets/project-april.webp' },
   { id: 'kart', title: 'Pitpad', description: 'Веб-платформа\nдля менеджеров команд картинга',
     tags: ['Responsive', 'B2C', 'SaaS', 'В разработке'], image: 'home-assets/phones.png', href: 'pitboard/' },
   { id: 'hmi', title: 'ТКЗ — HMI', description: 'Интерфейс управления судовым краном-манипулятором',
@@ -50,7 +49,8 @@ const title = document.querySelector('#preview-title');
 const description = document.querySelector('#preview-description');
 const copy = document.querySelector('.preview-copy');
 const tags = document.querySelector('.tags');
-const caseLink = document.querySelector('.case-link');
+const caseLink = document.querySelector('a.case-link');
+const casePending = document.querySelector('.case-pending');
 const position = document.querySelector('.preview-position');
 const modelStage = document.querySelector('.preview-models');
 const detailStage = document.querySelector('.preview-hero-model');
@@ -129,7 +129,7 @@ function swapProject(index, wasOpen) {
   if (!detailStage.hidden) updateDetailModel?.(project.id);
   caseLink.hidden = !project.href;
   if (project.href) caseLink.href = project.href;
-  caseLink.querySelector('span').textContent = project.action || 'Подробнее о кейсе';
+  casePending.hidden = Boolean(project.href);
   rotateWheel(index, wasOpen && !reduceMotion.matches);
   position.textContent = project.title + ', ' + (index + 1) + ' из ' + projects.length;
   updateModels?.(project.id, wasOpen && !reduceMotion.matches ? wheelDuration : 0);
@@ -277,7 +277,7 @@ document.addEventListener('keydown', event => {
     stepProject(['ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 1);
   }
   if (event.key !== 'Tab') return;
-  const items = [...panel.querySelectorAll('button, a[href]:not([hidden])')];
+  const items = [...panel.querySelectorAll('button:not(:disabled):not([hidden]), a[href]:not([hidden])')];
   const next = event.shiftKey ? -1 : 1;
   const current = items.indexOf(document.activeElement);
   event.preventDefault();
