@@ -1,3 +1,5 @@
+import { mountGlassOptics } from './glass-optics.js';
+
 const time = document.querySelector('#local-time');
 const gelendzhikTime = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'Europe/Moscow',
@@ -54,6 +56,28 @@ const modelStage = document.querySelector('.preview-models');
 const detailStage = document.querySelector('.preview-hero-model');
 const soloIds = ['sber', 'april'];
 const charmButtons = document.querySelector('.preview-charm-buttons');
+const wheelSurface = document.querySelector('.wheel-surface');
+// Circle bounds from the Figma wheel, normalized to the slightly oval arc.
+const wheelSlots = [[0, 0, 104], [25, 72, 128], [82, 127, 200],
+  [239, 215, 128], [343, 238, 104], [429, 240, 88]];
+const centerSlot = 2;
+const wheelWidth = 517;
+const wheelHeight = 343;
+const wheelDuration = 440;
+mountGlassOptics(panel);
+
+function placeOnWheel(element, slot) {
+  const [x, y, diameter] = wheelSlots[slot];
+  element.style.left = (x / wheelWidth * 100) + '%';
+  element.style.top = (y / wheelHeight * 100) + '%';
+  element.style.width = (diameter / wheelWidth * 100) + '%';
+}
+
+wheelSlots.forEach((_, slot) => {
+  const circle = document.createElement('span');
+  placeOnWheel(circle, slot);
+  wheelSurface.append(circle);
+});
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let opener = null;
 let active = -1;
@@ -70,7 +94,7 @@ new ResizeObserver(() => {
 const modelButtons = projects.map((project, index) => {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'preview-charm preview-charm-' + project.id;
+  button.className = 'preview-charm';
   button.dataset.charm = project.id;
   button.setAttribute('aria-label', project.title);
   button.title = project.title;
@@ -79,7 +103,22 @@ const modelButtons = projects.map((project, index) => {
   return button;
 });
 
-function swapProject(index) {
+function rotateWheel(index, animate) {
+  modelButtons.forEach((button, i) => {
+    const next = (i - index + centerSlot + projects.length) % projects.length;
+    const previous = Number(button.dataset.slot);
+    const wraps = Number.isFinite(previous) && Math.abs(next - previous) > 3;
+    button.classList.toggle('wheel-jump', !animate || wraps);
+    placeOnWheel(button, next);
+    button.dataset.slot = next;
+    button.setAttribute('aria-pressed', String(i === index));
+    if (animate && wraps) {
+      button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: wheelDuration, easing: 'ease-out' });
+    }
+  });
+}
+
+function swapProject(index, wasOpen) {
   const project = projects[index];
   title.textContent = project.title;
   description.textContent = project.description;
@@ -95,10 +134,10 @@ function swapProject(index) {
   caseLink.hidden = !project.href;
   if (project.href) caseLink.href = project.href;
   caseLink.querySelector('span').textContent = project.action || 'Подробнее о кейсе';
-  modelButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
+  rotateWheel(index, wasOpen && !reduceMotion.matches);
   position.textContent = (index + 1) + ' / ' + projects.length;
   position.setAttribute('aria-label', project.title + ', ' + (index + 1) + ' из ' + projects.length);
-  updateModels?.(project.id);
+  updateModels?.(project.id, wasOpen && !reduceMotion.matches ? wheelDuration : 0);
 }
 
 function showPreview(index) {
@@ -112,7 +151,7 @@ function showPreview(index) {
   main.inert = contacts.inert = about.inert = true;
   projectsLink.setAttribute('aria-current', 'location');
   overlay.scrollTop = 0;
-  swapProject(index);
+  swapProject(index, wasOpen);
   if (!wasOpen) {
     close.focus({ preventScroll: true });
     if (!reduceMotion.matches) {

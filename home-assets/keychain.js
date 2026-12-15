@@ -1465,6 +1465,8 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
   let active;
   let hovered;
   let frame = 0;
+  let paintUntil = 0;
+  let lastPaint = -Infinity;
   let lastWidth = 0;
   let lastHeight = 0;
   const observer = new ResizeObserver(requestPaint);
@@ -1473,8 +1475,13 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
   function requestPaint() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
-  function paint() {
+  function paint(now) {
     frame = 0;
+    if (software && now - lastPaint < 32 && now < paintUntil) {
+      requestPaint();
+      return;
+    }
+    lastPaint = now;
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (!width || !height) return;
@@ -1494,7 +1501,9 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
       const isActive = id === active;
       const isHovered = id === hovered;
       const ratio = Math.min(area * .80 / size.x, button.offsetHeight * .80 / size.y);
-      const scale = ratio * (isHovered ? 1.12 : isActive ? 1.06 : .91);
+      const wrapProgress = button.classList.contains('wheel-jump') ? Number(getComputedStyle(button).opacity) : 1;
+      holder.visible = wrapProgress > .04;
+      const scale = ratio * (isHovered ? 1.12 : isActive ? 1.06 : .91) * (wrapProgress > .98 ? 1 : Math.max(.18, wrapProgress));
       holder.scale.setScalar(scale);
       holder.position.set(button.offsetLeft + area / 2,
         -(button.offsetTop + button.offsetHeight / 2), isActive ? 6 : 0);
@@ -1503,6 +1512,7 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     }
     if (software) renderer.render([0, 159, 150], .31, false, .72);
     else renderer.render(scene, camera);
+    if (now < paintUntil) requestPaint();
   }
 
   window.addEventListener('pagehide', () => {
@@ -1511,5 +1521,9 @@ function mountPreviewCharms(stage, buttons, charms, { solo = false } = {}) {
     renderer.dispose();
     environment?.dispose();
   }, { once: true });
-  return id => { active = id; requestPaint(); };
+  return (id, duration = 0) => {
+    active = id;
+    paintUntil = performance.now() + duration + 45;
+    requestPaint();
+  };
 }
