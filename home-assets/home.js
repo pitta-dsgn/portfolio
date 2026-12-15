@@ -22,13 +22,11 @@ const projects = [
   { id: 'kart', title: 'Pitpad', description: 'Веб-платформа\nдля менеджеров команд картинга',
     tags: ['Responsive', 'B2C', 'SaaS', 'В разработке'], image: 'home-assets/phones.png', href: 'pitboard/' },
   { id: 'hmi', title: 'ТКЗ — HMI', description: 'Интерфейс управления судовым краном-манипулятором',
-    tags: ['B2B', 'HMI', '2023–2025'], image: 'home-assets/project-hmi.webp', href: 'hmi/' },
+    tags: ['B2B', 'HMI', '2023–2025'], image: 'home-assets/project-hmi.webp' },
   { id: 'trophy', title: 'Design Boost', description: 'Два первых места в дизайн-челленджах Т-Банка',
-    tags: ['2 первых места', 'Design challenge'], image: 'home-assets/project-trophy.webp',
-    href: 'about.html#challenge-boost' },
+    tags: ['2 первых места', 'Design challenge'], image: 'home-assets/project-trophy.webp' },
   { id: 'star', title: 'Концепты', description: 'Дизайн-эксперименты с иконками для мобильных приложений',
-    tags: ['UI', 'Иконки', '30 days 30 icons'], image: 'home-assets/project-star.webp',
-    href: 'about.html#challenge-icons' },
+    tags: ['UI', 'Иконки', '30 days 30 icons'], image: 'home-assets/project-star.webp' },
 ];
 const hashFor = id => id === 'kart' ? '#pitpad' : '#preview-' + id;
 const aliases = new Map([['#projects', 'kart'], ['#project-pitpad', 'kart'], ['#project-bank', 'sber'], ['#project-hmi', 'hmi']]);
