@@ -90,12 +90,26 @@ body.case-light { margin:0; background:#fff; color:var(--case-ink); font-family:
 .hmi-light .case-cover .hero-device { position:static; inset:auto; width:min(820px,100%); height:auto; aspect-ratio:auto; box-shadow:none; margin:0; }
 .hmi-light .hero-device img { position:static; inset:auto; width:100%; max-width:100%; height:auto; }
 .hmi-light .layout-11 { height:auto; }
-@media (max-width:760px) {
+@media (max-width:900px) {
   .hmi-light .layout-22 { width:100%; }
 }
 .hmi-light .layout-12 { position:static; padding:0; width:min(850px,100%); }
-.hmi-light .layout-13,.hmi-light .layout-17,.hmi-light .layout-20,.hmi-light .layout-30,.hmi-light .layout-44,
-.hmi-light .layout-55,.hmi-light .layout-61,.hmi-light .layout-64,.hmi-light #screen-caption { color:var(--case-muted)!important; }
+.hmi-light .layout-13,.hmi-light .layout-26,.hmi-light .layout-28,.hmi-light .layout-29,
+.hmi-light .layout-43,.hmi-light .results-list,.hmi-light #screen-caption,.hmi-light .layout-67 {
+  color:var(--case-muted);
+}
+.hmi-light .layout-34 { color:inherit; }
+.hmi-light .layout-35 {
+  width:min(835px,100%); gap:16px; color:var(--case-ink);
+}
+.hmi-light .numbered-item {
+  width:100%; height:100%; min-width:0; padding:clamp(16px,3vw,32px);
+  border-radius:20px; background:var(--case-surface);
+}
+.hmi-light .layout-37 { font:400 18px/1.3 var(--case-mono); color:var(--case-muted); }
+.hmi-light .layout-39 { width:100%; min-width:0; }
+.hmi-light .layout-64 { border-color:var(--case-line); }
+.hmi-light .screen-tab:hover { border-color:#777; }
 .hmi-light [role="heading"],.hmi-light [role="heading"] *,
 .hmi-light [data-name^="Heading"],.hmi-light [data-name^="Heading"] * {
   font-family:var(--case-sans)!important; color:var(--case-ink)!important;

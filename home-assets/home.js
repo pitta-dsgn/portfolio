@@ -22,7 +22,7 @@ const projects = [
   { id: 'kart', title: 'Pitpad', description: 'Веб-платформа\nдля менеджеров команд картинга',
     tags: ['Responsive', 'B2C', 'SaaS', 'В разработке'], image: 'home-assets/phones.png', href: 'pitboard/' },
   { id: 'hmi', title: 'ТКЗ — HMI', description: 'Интерфейс управления судовым краном-манипулятором',
-    tags: ['B2B', 'HMI', '2023–2025'], image: 'home-assets/project-hmi.webp' },
+    tags: ['B2B', 'HMI', '2023–2025'], image: 'home-assets/project-hmi.webp', href: 'hmi/' },
   { id: 'trophy', title: 'Design Boost', description: 'Два первых места в дизайн-челленджах Т-Банка',
     tags: ['2 первых места', 'Design challenge'], image: 'home-assets/project-trophy.webp', prototype: 'https://pitta-dsgn.github.io/taya/' },
   { id: 'star', title: 'Концепты', description: 'Дизайн-эксперименты с иконками для мобильных приложений',
